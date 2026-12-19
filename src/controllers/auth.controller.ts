@@ -1,3 +1,4 @@
+import logger from "../logger";
 import type { RequestHandler } from "express";
 import bcrypt from "bcryptjs";
 
@@ -23,6 +24,7 @@ export const register: RequestHandler = async (_req, res) => {
     return { user, ...tokens };
   });
 
+  logger.info({ userId: result.user.id }, "User registered");
   res.status(201).json(result);
 };
 
@@ -43,6 +45,7 @@ export const login: RequestHandler = async (_req, res) => {
     return createSession(tx, user.id);
   });
 
+  logger.info({ userId: user.id }, "User logged in");
   res.json({ user, ...tokens });
 };
 

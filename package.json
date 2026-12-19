@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "node --test test/api.integration.test.mjs",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:watch": "vitest",
+    "test:types": "tsc -p tests/tsconfig.json",
     "dev": "tsx watch app.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/app.js",
@@ -13,19 +17,29 @@
     "@asteasolutions/zod-to-openapi": "7.3.4",
     "@prisma/client": "6.19.0",
     "bcryptjs": "3.0.2",
+    "cloudinary": "^2.12.0",
+    "cors": "^2.8.6",
     "dotenv": "16.6.1",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "9.0.2",
+    "multer": "^2.5.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
     "prisma": "6.19.0",
     "swagger-ui-express": "5.0.1",
     "zod": "3.25.76"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "5.0.0",
     "@types/jsonwebtoken": "9.0.10",
+    "@types/multer": "^2.3.0",
     "@types/node": "^24.0.0",
     "@types/swagger-ui-express": "4.1.8",
     "tsx": "^4.20.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,3 +1,4 @@
+import logger from "../logger";
 import type { RequestHandler } from "express";
 import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
@@ -6,7 +7,7 @@ import { prisma, publicUser } from "../../prisma/client";
 import type { listQuery } from "../validators/announcements.validator";
 
 const fields = {
-  id: true, title: true, description: true, price: true, category: true,
+  id: true, title: true, description: true, price: true, category: true, imageUrl: true,
   createdAt: true, updatedAt: true, user: { select: publicUser },
 } as const;
 
@@ -47,10 +48,12 @@ export const detail: RequestHandler = async (_req, res) => {
 
 export const create: RequestHandler = async (req, res) => {
   const data = res.locals.body;
+  if (data.imageUrl) logger.info({ userId: req.user!.sub }, "Photo uploaded");
   const result = await prisma.announcement.create({
     data: { ...data, searchTitle: searchKey(data.title), userId: req.user!.sub }, select: fields,
   });
 
+  logger.info({ announcementId: result.id, userId: req.user!.sub }, "Announcement created");
   res.status(201).json(result);
 };
 
@@ -76,6 +79,7 @@ export const requireOwner: RequestHandler = async (req, res, next) => {
 
 export const update: RequestHandler = async (req, res) => {
   const data = res.locals.body;
+  if (data.imageUrl) logger.info({ userId: req.user!.sub }, "Photo uploaded");
   const result = await prisma.announcement.update({
     where: { id: res.locals.params.id, userId: req.user!.sub },
     data: { ...data, searchTitle: data.title === undefined ? undefined : searchKey(data.title) },

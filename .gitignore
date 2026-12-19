@@ -111,3 +111,4 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 prisma/*.db*
+uploads/

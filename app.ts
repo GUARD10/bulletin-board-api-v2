@@ -1,4 +1,7 @@
 import "dotenv/config";
+import cors from "cors";
+import helmet from "helmet";
+import logger, { httpLogger } from "./src/logger";
 import express, { type ErrorRequestHandler } from "express";
 import { Prisma } from "@prisma/client";
 import swaggerUi from "swagger-ui-express";
@@ -9,9 +12,21 @@ import { announcementRoutes } from "./src/routes/announcements.routes";
 
 export const app = express();
 
-app.use(express.json());
+const allowedOrigins = new Set(process.env.ALLOWED_ORIGINS?.split(",").map(value => value.trim()).filter(Boolean));
+
+app.use(httpLogger);
+app.use(helmet());
+app.use(cors({
+  origin(origin, callback) {
+    if (origin && !allowedOrigins.has(origin)) {
+      callback(Object.assign(new Error("Origin not allowed"), { status: 403 }));
+      return;
+    }
+    callback(null, true);
+  },
+}));
 app.use("/auth", authRoutes);
-app.use("/announcements", announcementRoutes);
+app.use("/announcements", express.json(), announcementRoutes);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(document));
 app.use((_req, res) => { res.status(404).json({ message: "Route not found" }); });
 
@@ -40,12 +55,12 @@ const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   }
 
   if (error.status >= 400 && error.status < 500) {
-    res.status(error.status).json({ message: "Invalid request" });
+    res.status(error.status).json({ message: error.status === 403 ? "Origin not allowed" : "Invalid request" });
 
     return;
   }
 
-  console.error(error);
+  logger.error({ code: error.code, name: error.name }, "Request failed");
 
   res.status(500).json({ message: "Internal server error" });
 };
@@ -55,5 +70,5 @@ app.use(handleError);
 if (require.main === module) {
   const port = Number(process.env.PORT ?? 3000);
 
-  app.listen(port, () => console.log(`Bulletin Board API listening on port ${port}`));
+  app.listen(port, () => logger.info(`Bulletin Board API listening on port ${port}`));
 }

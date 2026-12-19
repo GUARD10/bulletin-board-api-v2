@@ -28,7 +28,7 @@ COPY --from=build /app/dist ./dist
 COPY prisma/schema.prisma ./prisma/schema.prisma
 COPY prisma/migrations ./prisma/migrations
 
-RUN mkdir /data && chown node:node /data
+RUN mkdir /data /app/uploads && chown node:node /data /app/uploads
 USER node
 EXPOSE 3000
 
