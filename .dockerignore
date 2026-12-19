@@ -1,0 +1,12 @@
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!app.ts
+!src/
+!src/**
+!prisma/
+!prisma/schema.prisma
+!prisma/client.ts
+!prisma/migrations/
+!prisma/migrations/**
